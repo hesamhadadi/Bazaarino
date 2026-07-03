@@ -4,6 +4,7 @@ import connectDB from '@/lib/mongodb';
 import Ad from '@/models/Ad';
 import Article from '@/models/Article';
 import LandingPage from '@/models/LandingPage';
+import { getAdPath } from '@/lib/ad-url';
 
 export const revalidate = 3600;
 export const dynamic = 'force-dynamic';
@@ -87,7 +88,7 @@ export async function GET() {
     await connectDB();
     const [ads, articles, tagAgg] = await Promise.all([
       Ad.find({ status: 'approved' })
-        .select('_id updatedAt createdAt')
+        .select('_id title updatedAt createdAt')
         .sort({ updatedAt: -1 })
         .limit(MAX_ADS)
         .lean(),
@@ -125,7 +126,7 @@ export async function GET() {
     }));
 
     adRoutes = ads.map((ad: any) => ({
-      url: `${base}/ads/${ad._id}`,
+      url: `${base}${getAdPath(ad)}`,
       lastModified: ad.updatedAt || ad.createdAt,
       changeFrequency: 'weekly',
       priority: 0.7,

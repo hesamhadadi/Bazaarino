@@ -9,6 +9,7 @@ import Navbar from '@/components/layout/Navbar';
 import BottomNav from '@/components/layout/BottomNav';
 import { Heart, HeartCrack, Package, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getAdPath } from '@/lib/ad-url';
 
 export default function FavoritesPage() {
   const { data: session, status } = useSession();
@@ -69,7 +70,7 @@ export default function FavoritesPage() {
           <div className="space-y-3">
             {ads.map((ad: any) => (
               <div key={ad._id} className="bg-white rounded-2xl border border-gray-100 p-3 flex gap-3">
-                <Link href={`/ads/${ad._id}`} className="w-20 h-20 rounded-xl overflow-hidden bg-gray-100 block flex-shrink-0">
+                <Link href={getAdPath(ad)} className="w-20 h-20 rounded-xl overflow-hidden bg-gray-100 block flex-shrink-0">
                   {ad.images?.[0] ? (
                     <Image src={ad.images[0]} alt={ad.title} width={80} height={80} className="w-full h-full object-cover" />
                   ) : (
@@ -77,7 +78,7 @@ export default function FavoritesPage() {
                   )}
                 </Link>
                 <div className="flex-1 min-w-0">
-                  <Link href={`/ads/${ad._id}`} className="font-semibold text-sm text-gray-800 line-clamp-2">{ad.title}</Link>
+                  <Link href={getAdPath(ad)} className="font-semibold text-sm text-gray-800 line-clamp-2">{ad.title}</Link>
                   <p className="text-xs text-gray-500 mt-1">{ad.city}</p>
                   <p className="text-sm text-brand-600 font-bold mt-1">{ad.price ? `€${Number(ad.price).toLocaleString()}` : 'توافقی'}</p>
                 </div>

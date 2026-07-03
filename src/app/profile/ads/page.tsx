@@ -9,6 +9,7 @@ import Navbar from '@/components/layout/Navbar';
 import BottomNav from '@/components/layout/BottomNav';
 import toast from 'react-hot-toast';
 import { Plus, Edit, Trash2, Eye, Clock, CheckCircle, XCircle, AlertCircle, ClipboardList, Package, ArrowUp } from 'lucide-react';
+import { getAdPath } from '@/lib/ad-url';
 
 const STATUS_MAP = {
   pending: { label: 'در انتظار تأیید', icon: Clock, className: 'status-pending' },
@@ -125,7 +126,7 @@ export default function MyAdsPage() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <Link href={`/ads/${ad._id}`} className="font-semibold text-gray-800 text-sm line-clamp-2 hover:text-brand-600">
+                      <Link href={getAdPath(ad)} className="font-semibold text-gray-800 text-sm line-clamp-2 hover:text-brand-600">
                         {ad.title}
                       </Link>
                       <p className="text-brand-600 font-bold text-sm mt-1">

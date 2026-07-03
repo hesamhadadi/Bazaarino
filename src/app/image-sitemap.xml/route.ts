@@ -3,6 +3,7 @@ import connectDB from '@/lib/mongodb';
 import Ad from '@/models/Ad';
 import Article from '@/models/Article';
 import { getAppUrl } from '@/lib/app-url';
+import { getAdPath } from '@/lib/ad-url';
 
 export const revalidate = 3600;
 export const dynamic = 'force-dynamic';
@@ -44,7 +45,7 @@ export async function GET() {
 
   const adUrls = ads
     .map((ad) => {
-      const loc = `${base}/ads/${ad._id}`;
+      const loc = `${base}${getAdPath(ad)}`;
       const images = (ad.images as string[])
         .slice(0, 5)
         .map((image) => {

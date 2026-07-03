@@ -10,6 +10,7 @@ import BottomNav from '@/components/layout/BottomNav';
 import { Camera, ChevronRight, SendHorizontal } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { parseReservationToken } from '@/lib/reservation';
+import { getAdPath } from '@/lib/ad-url';
 import { io, Socket } from 'socket.io-client';
 
 const CONVERSATION_SOCKET_FALLBACK_MS = 7000;
@@ -340,7 +341,7 @@ export default function ConversationPage({ params }: { params: { id: string } })
             </p>
           </div>
           {conversation.ad?._id && (
-            <Link href={`/ads/${conversation.ad._id}`} className="text-xs text-brand-600 font-medium">مشاهده آگهی</Link>
+            <Link href={getAdPath(conversation.ad)} className="text-xs text-brand-600 font-medium">مشاهده آگهی</Link>
           )}
         </div>
 

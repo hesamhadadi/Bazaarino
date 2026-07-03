@@ -20,6 +20,7 @@ import Ad from '@/models/Ad';
 import { attachMarketPriceToAds } from '@/lib/market-price';
 import { toFaDigits } from '@/lib/locale';
 import { getAppUrl } from '@/lib/app-url';
+import { getAdPath } from '@/lib/ad-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -115,7 +116,7 @@ export default async function HomePage() {
     itemListElement: [...featuredAds, ...latestAds].slice(0, 10).map((ad: any, idx: number) => ({
       '@type': 'ListItem',
       position: idx + 1,
-      url: `${getAppUrl()}/ads/${ad._id}`,
+      url: `${getAppUrl()}${getAdPath(ad)}`,
       name: ad.title,
     })),
   };

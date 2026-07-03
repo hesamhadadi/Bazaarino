@@ -16,6 +16,7 @@ import CategoryIcon from '@/components/ui/CategoryIcon';
 import CityIcon from '@/components/ui/CityIcon';
 import SaveSearchButton from '@/components/search/SaveSearchButton';
 import { getAppUrl } from '@/lib/app-url';
+import { getAdPath } from '@/lib/ad-url';
 
 interface SearchParams {
   q?: string;
@@ -201,7 +202,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     itemListElement: ads.slice(0, 10).map((ad: any, idx: number) => ({
       '@type': 'ListItem',
       position: idx + 1,
-      url: `${getAppUrl()}/ads/${ad._id}`,
+      url: `${getAppUrl()}${getAdPath(ad)}`,
       name: ad.title,
     })),
   } : null;

@@ -8,6 +8,10 @@
     {
       "path": "/api/cron/publish-scheduled",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/generate-article",
+      "schedule": "30 6 * * *"
     }
   ]
 }

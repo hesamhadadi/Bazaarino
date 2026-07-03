@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import Link from 'next/link';
@@ -33,6 +33,7 @@ import mongoose from 'mongoose';
 import { getMarketPriceSnapshot } from '@/lib/market-price';
 import { RENTAL_REAL_ESTATE_SUBCATEGORIES } from '@/lib/reservation';
 import { getAppUrl } from '@/lib/app-url';
+import { extractAdId, getAdPath } from '@/lib/ad-url';
 import { isLikelyBot, recordDailyView } from '@/lib/view-stats';
 import { headers } from 'next/headers';
 
@@ -43,7 +44,8 @@ export const dynamic = 'force-dynamic';
 async function getAd(id: string, countView = true) {
   try {
     await connectDB();
-    const ad = await Ad.findById(id)
+    const adId = extractAdId(id);
+    const ad = await Ad.findById(adId)
       .populate('userId', 'name avatar phone email city createdAt role telegram identityStatus badges')
       .lean();
 
@@ -54,8 +56,8 @@ async function getAd(id: string, countView = true) {
     // Keep view counting separate to avoid null results from findAndUpdate edge-cases.
     if (countView) {
       await Promise.all([
-        Ad.findByIdAndUpdate(id, { $inc: { views: 1 } }),
-        recordDailyView('ad', id),
+        Ad.findByIdAndUpdate(adId, { $inc: { views: 1 } }),
+        recordDailyView('ad', adId),
       ]);
     }
 
@@ -117,7 +119,8 @@ function formatDateFa(date?: string | Date): string {
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   try {
     await connectDB();
-    const ad: any = await Ad.findById(params.id).lean();
+    const adId = extractAdId(params.id);
+    const ad: any = await Ad.findById(adId).lean();
     if (!ad) return { title: 'آگهی یافت نشد' };
 
     const cityLabel = getCityLabel(ad.city) || ad.city;
@@ -126,7 +129,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     const description = (ad.description || '').slice(0, 160);
     const image = Array.isArray(ad.images) && ad.images[0] ? ad.images[0] : '/og-default.png';
     const base = getAppUrl();
-    const url = `${base}/ads/${ad._id}`;
+    const path = getAdPath(ad);
+    const url = `${base}${path}`;
     const isIndexable = ad.status === 'approved';
 
     return {
@@ -137,7 +141,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       robots: isIndexable
         ? { index: true, follow: true }
         : { index: false, follow: true, nocache: true },
-      alternates: { canonical: `/ads/${ad._id}` },
+      alternates: { canonical: path },
       openGraph: {
         title,
         description,
@@ -163,6 +167,10 @@ export default async function AdDetailPage({ params }: { params: { id: string } 
   const ua = headers().get('user-agent') || '';
   const ad = await getAd(params.id, !isLikelyBot(ua));
   if (!ad) notFound();
+  const canonicalPath = getAdPath(ad);
+  if (`/ads/${params.id}` !== canonicalPath) {
+    permanentRedirect(canonicalPath);
+  }
   // View-count chip is restricted to the site admin to keep traffic
   // analytics private. Owners and the public never see it.
   const session = await getServerSession(authOptions).catch(() => null);
@@ -189,7 +197,7 @@ export default async function AdDetailPage({ params }: { params: { id: string } 
     (ad.listingMode || 'offer') === 'offer';
 
   const appUrl = getAppUrl();
-  const adUrl = `${appUrl}/ads/${ad._id}`;
+  const adUrl = `${appUrl}${canonicalPath}`;
   const isRealEstate = ad.category === 'real-estate';
   const isJob = ad.category === 'jobs';
   const adImages = Array.isArray(ad.images) && ad.images.length
@@ -346,7 +354,7 @@ export default async function AdDetailPage({ params }: { params: { id: string } 
                   <ShareButton
                     title={ad.title}
                     text={`${ad.title} — ${getCityLabel(ad.city)}`}
-                    url={`${getAppUrl()}/ads/${ad._id}`}
+                    url={adUrl}
                   />
                 </div>
               </div>

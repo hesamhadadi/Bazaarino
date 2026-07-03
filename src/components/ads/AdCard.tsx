@@ -8,6 +8,7 @@ import FavoriteButton from '@/components/ads/FavoriteButton';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import { formatFaNumber, toFaDigits } from '@/lib/locale';
 import MarketPriceBadge from '@/components/ads/MarketPriceBadge';
+import { getAdPath } from '@/lib/ad-url';
 
 interface AdCardProps {
   ad: {
@@ -70,7 +71,7 @@ export default function AdCard({ ad }: AdCardProps) {
   const category = getCategoryById(ad.category);
 
   return (
-    <Link href={`/ads/${ad._id}`}>
+    <Link href={getAdPath(ad)}>
       <div className={`h-full flex flex-col bg-white rounded-2xl overflow-hidden border cursor-pointer hover:-translate-y-0.5 hover:shadow-lg transition-all ${
         isFeaturedActive ? 'border-orange-300 shadow-orange-100 shadow-md' : 'border-gray-100'
       }`}>
