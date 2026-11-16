@@ -157,6 +157,8 @@ public/                     Static assets and PWA files
 
 ## Local Development
 
+Use the Node.js version in `.nvmrc`. If you use nvm, run `nvm install` from the repository root.
+
 Install dependencies:
 
 ```bash
