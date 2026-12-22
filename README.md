@@ -64,6 +64,12 @@ For a local demo, use two test accounts and an approved room rental offer in Tur
 2. In the [request form](src/components/reservations/ReservationRequestForm.tsx), check the dates and the €150 total before sending. The [reservation endpoint](src/app/api/reservations/route.ts) creates a pending request and the guest is taken to the conversation with the host.
 3. Switch to the host account and approve the request from the conversation. Repeat the guest search for the same dates. Once the [host decision](src/app/api/reservations/%5Bid%5D/status/route.ts) is approved, the room should disappear from those results.
 
+Run `node --test tests/reservation-dates.test.mjs` with Node.js 24 to check
+the date rules shared by search and booking. A stay from February 28 to
+March 2, 2028 spans three nights. Another guest can arrive on March 2.
+February 29, 2027 is invalid and must never become a March 1 booking.
+These checks run offline and cover the date helpers and overlap query.
+
 ### Admin Area
 
 The admin area has been split into focused pages plus a legacy operations view:

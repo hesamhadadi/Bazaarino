@@ -16,6 +16,8 @@ export function parseDateOnlyInput(value: string | null | undefined): Date | nul
   if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return null;
   const parsed = new Date(`${normalized}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime())) return null;
+  // Date can silently roll an impossible day into the following month.
+  if (parsed.toISOString().slice(0, 10) !== normalized) return null;
   return parsed;
 }
 
